@@ -1,0 +1,16 @@
+[
+  {
+    "model": "products.product",
+    "pk": 1,
+    "fields": {
+      "name": "Premium Rajshahi Mango",
+      "slug": "premium-rajshahi-mango",
+      "price_per_kg": "110.00",
+      "description": "Premium quality fresh mangoes from Rajshahi. Naturally ripened, free from chemicals.",
+      "image": null,
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  }
+]

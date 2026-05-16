@@ -1,0 +1,62 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: mango_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mangodb
+      POSTGRES_USER: mangouser
+      POSTGRES_PASSWORD: mangopass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - mango_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-mango_user} -d ${DB_NAME:-mango_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: mango_backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+      - backend_logs:/app/logs
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - mango_network
+
+  frontend:
+    build: ./frontend
+    container_name: mango_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - mango_network
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:
+  backend_logs:
+
+networks:
+  mango_network:
+    driver: bridge
